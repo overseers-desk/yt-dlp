@@ -1453,6 +1453,7 @@ from .polskieradio import (
 )
 from .popcorntimes import PopcorntimesIE
 from .popcorntv import PopcornTVIE
+from .pornavhd import PornAVHDIE
 from .pornbox import PornboxIE
 from .pornflip import PornFlipIE
 from .pornhub import (

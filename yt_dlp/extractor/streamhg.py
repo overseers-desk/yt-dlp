@@ -32,12 +32,19 @@ class StreamHGIE(InfoExtractor):
 
         player_js = decode_packed_codes(webpage)
         links = self._search_json(r'\blinks\s*=', player_js, 'stream links', video_id)
-        # hls4 is skipped: its segments sit on an image CDN behind fake PNG headers, and some of them 404
-        m3u8_url = traverse_obj(links, ('hls3', {url_or_none}), ('hls2', {url_or_none}))
-        if not m3u8_url:
-            raise ExtractorError('Unable to find a usable stream link')
-
         headers = {'Referer': url}
+        # hls4 is not used: its segments are images on a third-party CDN, with the video
+        # behind a fake PNG header, and many of them are missing or empty
+        for m3u8_url in traverse_obj(links, (('hls3', 'hls2'), {url_or_none})):
+            formats = self._extract_m3u8_formats(
+                m3u8_url, video_id, 'mp4', m3u8_id='hls', headers=headers, fatal=False)
+            if formats:
+                break
+        else:
+            raise ExtractorError(
+                'The host no longer has this video\'s full streams; the copy a browser plays from '
+                'is incomplete and is not supported', expected=True)
+
         return {
             'id': video_id,
             'title': self._html_extract_title(webpage),
@@ -45,6 +52,6 @@ class StreamHGIE(InfoExtractor):
                 r'\bduration\s*:\s*"([\d.]+)"', player_js, 'duration', fatal=False)),
             'thumbnail': self._search_regex(
                 r'\bimage\s*:\s*"(https?://[^"]+)"', player_js, 'thumbnail', fatal=False),
-            'formats': self._extract_m3u8_formats(m3u8_url, video_id, 'mp4', m3u8_id='hls', headers=headers),
+            'formats': formats,
             'http_headers': headers,
         }

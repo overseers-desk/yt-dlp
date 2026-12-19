@@ -1845,6 +1845,7 @@ from .streaks import StreaksIE
 from .streamable import StreamableIE
 from .streamcz import StreamCZIE
 from .streamhg import StreamHGIE
+from .streamorigin import StreamOriginIE
 from .streetvoice import StreetVoiceIE
 from .stripchat import StripchatIE
 from .stv import STVPlayerIE
